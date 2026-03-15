@@ -1,0 +1,37 @@
+stages:
+  clean:
+    cmd: python src/clean.py --data_input data/raw/cars_raw.csv --data_output 
+      data/clean/cars_clean.csv
+    deps:
+    - data/raw/cars_raw.csv
+    - src/clean.py
+    outs:
+    - data/clean/cars_clean.csv
+  featurize_split:
+    cmd: python src/featurize_and_split.py --data_input 
+      data/clean/cars_clean.csv --train_out data/processed/train.csv --test_out 
+      data/processed/test.csv
+    deps:
+    - data/clean/cars_clean.csv
+    - src/featurize_and_split.py
+    outs:
+    - data/processed/test.csv
+    - data/processed/train.csv
+  train:
+    cmd: python src/train.py --data_input data/processed/train.csv --model_out 
+      models/model.pkl --model_type extra_trees
+    deps:
+    - data/processed/train.csv
+    - src/train.py
+    outs:
+    - models/model.pkl
+  evaluate:
+    cmd: python src/evaluate.py --test_data data/processed/test.csv --model_path
+      models/model.pkl --metrics_out metrics/metrics.json
+    deps:
+    - data/processed/test.csv
+    - models/model.pkl
+    - src/evaluate.py
+    metrics:
+    - metrics/metrics.json:
+        cache: false

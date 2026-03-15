@@ -1,0 +1,79 @@
+schema: '2.0'
+stages:
+  clean:
+    cmd: python src/clean.py --data_input data/raw/cars_raw.csv --data_output 
+      data/clean/cars_clean.csv
+    deps:
+    - path: data/raw/cars_raw.csv
+      hash: md5
+      md5: 695c54f1b2f8c33fc911f3127f6255aa
+      size: 2201879
+    - path: src/clean.py
+      hash: md5
+      md5: e0a5f28323ff8a9629d2a6c79eda2660
+      size: 2330
+    outs:
+    - path: data/clean/cars_clean.csv
+      hash: md5
+      md5: 0446ac0ba9f50bca1458cbd428abb3e4
+      size: 283299
+  featurize_split:
+    cmd: python src/featurize_and_split.py --data_input 
+      data/clean/cars_clean.csv --train_out data/processed/train.csv --test_out 
+      data/processed/test.csv
+    deps:
+    - path: data/clean/cars_clean.csv
+      hash: md5
+      md5: 0446ac0ba9f50bca1458cbd428abb3e4
+      size: 283299
+    - path: src/featurize_and_split.py
+      hash: md5
+      md5: 8727191dae1cef64442b22d0c0e93d5d
+      size: 2231
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: d21827be66960aeaf2ec1c83aed518cf
+      size: 102600
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9f06a183a452669c8c29436923fbfffe
+      size: 239092
+  train:
+    cmd: python src/train.py --data_input data/processed/train.csv --model_out 
+      models/model.pkl --model_type extra_trees
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9f06a183a452669c8c29436923fbfffe
+      size: 239092
+    - path: src/train.py
+      hash: md5
+      md5: cfeed4eba58471079cb211b42d66e2ad
+      size: 3134
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: 17e2eaac70e42c30988272cac9a3ef93
+      size: 42784439
+  evaluate:
+    cmd: python src/evaluate.py --test_data data/processed/test.csv --model_path
+      models/model.pkl --metrics_out metrics/metrics.json
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: d21827be66960aeaf2ec1c83aed518cf
+      size: 102600
+    - path: models/model.pkl
+      hash: md5
+      md5: 17e2eaac70e42c30988272cac9a3ef93
+      size: 42784439
+    - path: src/evaluate.py
+      hash: md5
+      md5: 602fbd5345be65b94456931545268b83
+      size: 1393
+    outs:
+    - path: metrics/metrics.json
+      hash: md5
+      md5: 71f1f9f22c54fbd7cf037397d3eb16c8
+      size: 89
